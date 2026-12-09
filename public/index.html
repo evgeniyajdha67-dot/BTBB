@@ -1,370 +1,1193 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>КредитБанк — заявка</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-           background: #f2f4f8; color: #1a1a2e; min-height: 100vh; display: flex; flex-direction: column; }
-    .header { background: linear-gradient(90deg, #0a2a66, #123a8f); color: #fff;
-              padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
-    .logo-mark { width: 34px; height: 34px; border-radius: 8px; background: #fff; color: #0a2a66;
-                 display: flex; align-items: center; justify-content: center; font-weight: 900; }
-    .nav a { color: #fff; text-decoration: none; margin-left: 16px; font-size: 14px; opacity: .9; cursor: pointer; }
-    .nav a:hover { opacity: 1; text-decoration: underline; }
-    .main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
-    .layout { display: grid; grid-template-columns: 1fr 420px; gap: 40px; max-width: 1000px; width: 100%; align-items: center; }
-    .promo h1 { font-size: 34px; line-height: 1.2; color: #0a2a66; margin-bottom: 14px; }
-    .promo p { font-size: 16px; color: #4a5568; margin-bottom: 26px; line-height: 1.5; }
-    .promo-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
-    .promo-list li { display: flex; align-items: center; gap: 12px; font-size: 15px; color: #2d3748; }
-    .promo-list .dot { width: 28px; height: 28px; border-radius: 50%; background: #e6efff;
-                       color: #123a8f; display: flex; align-items: center; justify-content: center;
-                       font-size: 14px; font-weight: 700; flex-shrink: 0; }
-    .card { background: #fff; border-radius: 16px; padding: 32px;
-            box-shadow: 0 12px 40px rgba(10,42,102,.12); border: 1px solid #e3e8f0; }
-    .card h2 { font-size: 20px; color: #0a2a66; margin-bottom: 4px; }
-    .card .sub { font-size: 13px; color: #718096; margin-bottom: 18px; }
-    .demo-badge { background: #fff8e1; color: #8a6d00; border: 1px solid #ffe58f;
-                  border-radius: 8px; padding: 10px; font-size: 12px; margin-bottom: 18px; text-align: center; }
-    label { display: block; font-size: 13px; font-weight: 600; color: #4a5568; margin-bottom: 6px; }
-    input, select { width: 100%; padding: 12px 14px; border: 1px solid #cbd5e0; border-radius: 10px;
-                    font-size: 15px; outline: none; background: #f9fafc; margin-bottom: 16px; }
-    input:focus, select:focus { border-color: #123a8f; background: #fff; }
-    button { width: 100%; padding: 15px; background: linear-gradient(90deg, #0a2a66, #123a8f);
-             color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 600;
-             cursor: pointer; }
-    button:hover { opacity: .92; }
-    button:disabled { opacity: .55; cursor: not-allowed; }
-    .msg { margin-top: 14px; font-size: 14px; text-align: center; }
-    .ok { color: #059669; } .err { color: #dc2626; }
-    .footer { background: #0a2a66; color: #b8c6e6; font-size: 12px; text-align: center; padding: 16px; }
-    .wrap { max-width: 1100px; margin: 30px auto; padding: 0 20px; width: 100%; }
-    .box { background: #fff; border-radius: 16px; padding: 28px;
-           box-shadow: 0 12px 40px rgba(10,42,102,.1); margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e3e8f0; font-size: 14px; }
-    th { color: #4a5568; font-weight: 600; background: #f7f9fc; }
-    .status { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 12px; font-weight: 600; }
-    .status.new { background: #e0f2fe; color: #0369a1; }
-    .status.approved { background: #d1fae5; color: #047857; }
-    .status.rejected { background: #fee2e2; color: #b91c1c; }
-    .empty { color: #718096; padding: 20px; text-align: center; font-size: 14px; }
-    .hidden { display: none !important; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
-    .tab { flex: 1; padding: 10px; text-align: center; border-radius: 8px; cursor: pointer;
-           background: #eef2f8; color: #4a5568; font-weight: 600; font-size: 14px; }
-    .tab.active { background: #0a2a66; color: #fff; }
-    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .promo h1 { font-size: 26px; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0221">
+<title>Таген — Arcade</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0d0221;
+    --bg2: #150a2e;
+    --panel: #1a0d3d;
+    --panel2: #241451;
+    --neon-green: #39ff14;
+    --neon-pink: #ff10f0;
+    --neon-cyan: #00f0ff;
+    --neon-yellow: #fffb00;
+    --text: #e0d7ff;
+    --text-dim: #8b7fb8;
+    --grid: rgba(57, 255, 20, 0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Space Mono', monospace; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body {
+    background: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      radial-gradient(ellipse at 50% 0%, #2a0a5e 0%, transparent 70%);
+    background-size: 40px 40px, 40px 40px, 100% 100%;
+    color: var(--text);
+    display: flex; flex-direction: column;
+    user-select: none; -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* TOP BAR */
+  .top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; flex-shrink: 0; z-index: 10;
+    border-bottom: 2px solid var(--neon-green);
+    box-shadow: 0 2px 20px rgba(57,255,20,0.3);
+    background: rgba(13,2,33,0.9);
+  }
+  .brand {
+    font-family: 'Press Start 2P', monospace; font-size: 13px;
+    color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green), 0 0 20px var(--neon-green);
+    letter-spacing: 1px;
+  }
+  .user-chip {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--panel); padding: 6px 12px;
+    border: 1px solid var(--neon-pink); color: var(--neon-pink);
+    font-size: 11px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 0 10px rgba(255,16,240,0.3);
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+
+  /* SCREENS */
+  .screens { flex: 1; position: relative; overflow: hidden; }
+  .screen {
+    position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 14px calc(100px + env(safe-area-inset-bottom));
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  .screen.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .screen::-webkit-scrollbar { width: 0; display: none; }
+
+  /* TAP */
+  .stats { text-align: center; margin: 8px 0 10px; }
+  .balance {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 30px; color: var(--neon-green);
+    text-shadow: 0 0 10px var(--neon-green), 0 0 25px var(--neon-green);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    word-break: break-all; line-height: 1.3;
+  }
+  .balance .coin-emoji { font-size: 26px; filter: drop-shadow(0 0 8px var(--neon-yellow)); }
+  .profit { font-size: 12px; color: var(--neon-cyan); margin-top: 6px; text-shadow: 0 0 6px var(--neon-cyan); }
+  .tap-meta { display: flex; justify-content: center; gap: 12px; font-size: 10px; color: var(--text-dim); margin-top: 6px; flex-wrap: wrap; }
+
+  .hamster-wrap { position: relative; display: flex; justify-content: center; margin: 14px 0 16px; }
+  .hamster {
+    width: 190px; height: 190px;
+    background: var(--panel);
+    border: 3px solid var(--neon-green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 110px; cursor: pointer; transition: transform 0.05s;
+    box-shadow: 0 0 30px rgba(57,255,20,0.4), inset 0 0 30px rgba(57,255,20,0.1);
+    clip-path: polygon(15% 0, 85% 0, 100% 15%, 100% 85%, 85% 100%, 15% 100%, 0 85%, 0 15%);
+    position: relative;
+  }
+  .hamster:active { transform: scale(0.93); }
+  .hamster.pulse { animation: pulse 0.25s; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 30px rgba(57,255,20,0.4), inset 0 0 30px rgba(57,255,20,0.1); }
+    50% { box-shadow: 0 0 80px rgba(57,255,20,0.9), inset 0 0 30px rgba(57,255,20,0.3); }
+    100% { box-shadow: 0 0 30px rgba(57,255,20,0.4), inset 0 0 30px rgba(57,255,20,0.1); }
+  }
+  .level-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--neon-pink); color: #0d0221;
+    font-family: 'Press Start 2P', monospace; font-size: 9px;
+    padding: 6px 12px; white-space: nowrap; z-index: 2;
+    box-shadow: 0 0 15px var(--neon-pink);
+    clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%);
+  }
+
+  .energy-section { max-width: 380px; margin: 0 auto; }
+  .energy-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-dim); margin-bottom: 5px; font-weight: 700; }
+  .energy-row .energy-label { color: var(--neon-yellow); text-shadow: 0 0 6px var(--neon-yellow); }
+  .energy-bar { width: 100%; height: 16px; background: var(--panel); border: 2px solid var(--neon-yellow); overflow: hidden; }
+  .energy-fill { height: 100%; background: linear-gradient(90deg, var(--neon-yellow), #fff); transition: width 0.15s; box-shadow: 0 0 15px var(--neon-yellow); }
+
+  .boost-btn {
+    margin: 14px auto 0; width: 100%; max-width: 380px;
+    background: var(--panel); border: 2px solid var(--neon-cyan);
+    padding: 14px; color: var(--neon-cyan);
+    font-family: 'Press Start 2P', monospace; font-size: 10px;
+    cursor: pointer; text-shadow: 0 0 8px var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0,240,255,0.3);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: all 0.1s;
+  }
+  .boost-btn:active:not(:disabled) { background: var(--panel2); transform: scale(0.98); }
+  .boost-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* FLOATING */
+  .float {
+    position: fixed; font-family: 'Press Start 2P', monospace; font-size: 16px;
+    color: var(--neon-green); pointer-events: none;
+    text-shadow: 0 0 10px var(--neon-green), 0 0 20px var(--neon-green);
+    animation: floatUp 0.8s ease-out forwards; z-index: 999;
+  }
+  @keyframes floatUp { to { transform: translateY(-100px) scale(1.3); opacity: 0; } }
+  .combo {
+    position: fixed; font-family: 'Press Start 2P', monospace; font-size: 14px;
+    color: var(--neon-pink); pointer-events: none; z-index: 999;
+    text-shadow: 0 0 10px var(--neon-pink), 0 0 25px var(--neon-pink);
+    animation: comboPop 0.7s ease-out forwards;
+  }
+  @keyframes comboPop {
+    0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translate(-50%, -130px) scale(1.6); opacity: 0; }
+  }
+
+  /* HEADERS */
+  .screen-header { text-align: center; padding: 14px 0 16px; }
+  .screen-header h2 { font-family: 'Press Start 2P', monospace; font-size: 15px; color: var(--neon-green); text-shadow: 0 0 12px var(--neon-green); margin-bottom: 6px; }
+  .screen-header p { font-size: 11px; color: var(--text-dim); }
+
+  /* PANELS (общий стиль) */
+  .panel {
+    width: 100%; max-width: 460px; margin: 0 auto 12px;
+    background: var(--panel); border: 2px solid var(--neon-pink);
+    padding: 16px; box-shadow: 0 0 20px rgba(255,16,240,0.2);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+  .panel h3 { font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--neon-pink); text-shadow: 0 0 8px var(--neon-pink); margin-bottom: 8px; }
+  .panel p { font-size: 11px; color: var(--text-dim); margin-bottom: 10px; }
+
+  /* MINE CARDS */
+  .cards { width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .card {
+    background: var(--panel); border: 2px solid var(--neon-cyan);
+    padding: 12px; display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: all 0.1s;
+    box-shadow: 0 0 12px rgba(0,240,255,0.2);
+  }
+  .card:active:not(.bought):not(.locked) { background: var(--panel2); transform: scale(0.99); }
+  .card.bought { opacity: 0.4; cursor: default; border-color: var(--text-dim); }
+  .card.locked { opacity: 0.4; cursor: not-allowed; border-color: var(--text-dim); }
+  .card-icon { font-size: 28px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: var(--panel2); flex-shrink: 0; }
+  .card-info { flex: 1; min-width: 0; }
+  .card-info h3 { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-info p { font-size: 10px; color: var(--neon-green); margin-top: 2px; }
+  .card-price { font-size: 11px; font-weight: 700; color: var(--neon-yellow); text-shadow: 0 0 6px var(--neon-yellow); white-space: nowrap; flex-shrink: 0; }
+  .card-price.locked { color: var(--text-dim); text-shadow: none; }
+
+  /* BOOST ITEMS */
+  .boost-list { width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .boost-item {
+    background: var(--panel); border: 2px solid var(--neon-yellow);
+    padding: 12px; display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: all 0.1s;
+    box-shadow: 0 0 12px rgba(255,251,0,0.2);
+  }
+  .boost-item:active:not(.disabled) { background: var(--panel2); transform: scale(0.99); }
+  .boost-item.disabled { opacity: 0.4; cursor: not-allowed; border-color: var(--text-dim); }
+  .bi-icon { font-size: 28px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: var(--panel2); flex-shrink: 0; }
+  .bi-info { flex: 1; min-width: 0; }
+  .bi-info h3 { font-size: 13px; font-weight: 700; }
+  .bi-info p { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+  .bi-count { font-size: 12px; font-weight: 800; color: var(--neon-yellow); background: rgba(255,251,0,0.15); padding: 4px 10px; flex-shrink: 0; }
+
+  /* FRIENDS */
+  .invite-box {
+    width: 100%; max-width: 460px; margin: 0 auto 12px;
+    background: var(--panel); border: 2px solid var(--neon-pink);
+    padding: 20px; text-align: center;
+    box-shadow: 0 0 20px rgba(255,16,240,0.25);
+  }
+  .invite-box .big-icon { font-size: 44px; margin-bottom: 10px; }
+  .invite-box h3 { font-family: 'Press Start 2P', monospace; font-size: 12px; color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); margin-bottom: 8px; }
+  .invite-box p { font-size: 11px; color: var(--text-dim); margin-bottom: 14px; }
+  .invite-btn {
+    width: 100%; background: var(--neon-pink); color: #0d0221;
+    border: none; padding: 14px; font-family: 'Press Start 2P', monospace;
+    font-size: 10px; cursor: pointer; box-shadow: 0 0 20px var(--neon-pink);
+    transition: all 0.1s;
+  }
+  .invite-btn:active:not(:disabled) { transform: scale(0.98); opacity: 0.9; }
+  .invite-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .friend-list { width: 100%; max-width: 460px; margin: 0 auto; }
+  .friend-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,16,240,0.2); }
+  .friend-avatar { width: 42px; height: 42px; background: var(--panel); border: 2px solid var(--neon-cyan); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .friend-name { flex: 1; font-size: 13px; }
+  .friend-earn { font-size: 11px; color: var(--neon-green); font-weight: 700; text-shadow: 0 0 6px var(--neon-green); }
+
+  /* WALLET */
+  .wallet-balance {
+    width: 100%; max-width: 460px; margin: 0 auto 12px;
+    background: var(--panel); border: 2px solid var(--neon-green);
+    padding: 20px; text-align: center;
+    box-shadow: 0 0 20px rgba(57,255,20,0.25);
+  }
+  .wb-label { font-size: 10px; color: var(--text-dim); margin-bottom: 6px; letter-spacing: 2px; }
+  .wb-value { font-family: 'Press Start 2P', monospace; font-size: 20px; color: var(--neon-green); text-shadow: 0 0 15px var(--neon-green); word-break: break-all; line-height: 1.4; }
+  .wb-sub { font-size: 10px; color: var(--text-dim); margin-top: 6px; }
+  .wallet-actions { width: 100%; max-width: 460px; margin: 0 auto 12px; display: flex; gap: 8px; }
+  .wallet-actions button {
+    flex: 1; background: var(--panel); border: 2px solid var(--neon-cyan);
+    padding: 12px; color: var(--neon-cyan); font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: all 0.1s;
+  }
+  .wallet-actions button:active { background: var(--panel2); transform: scale(0.98); }
+  .tx-list { width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+  .tx-row { background: var(--panel); border: 1px solid var(--text-dim); padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+  .tx-icon { font-size: 18px; flex-shrink: 0; }
+  .tx-info { flex: 1; min-width: 0; }
+  .tx-info h4 { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-info p { font-size: 9px; color: var(--text-dim); margin-top: 1px; }
+  .tx-amount { font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .tx-amount.plus { color: var(--neon-green); }
+  .tx-amount.minus { color: var(--neon-pink); }
+  .empty-state { text-align: center; padding: 30px 20px; color: var(--text-dim); font-size: 11px; }
+
+  /* AIRDROP */
+  .airdrop-card {
+    width: 100%; max-width: 460px; margin: 0 auto 12px;
+    background: var(--panel); border: 2px solid var(--neon-pink);
+    padding: 20px; text-align: center;
+    box-shadow: 0 0 20px rgba(255,16,240,0.25);
+  }
+  .ad-icon { font-size: 48px; margin-bottom: 10px; }
+  .airdrop-card h3 { font-family: 'Press Start 2P', monospace; font-size: 12px; color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); margin-bottom: 8px; }
+  .airdrop-card p { font-size: 11px; color: var(--text-dim); margin-bottom: 14px; }
+  .progress-bar { width: 100%; height: 14px; background: var(--panel2); border: 2px solid var(--neon-pink); overflow: hidden; margin-bottom: 6px; }
+  .progress-fill { height: 100%; background: var(--neon-pink); transition: width 0.3s; box-shadow: 0 0 15px var(--neon-pink); }
+  .progress-text { font-size: 10px; color: var(--text-dim); font-weight: 700; }
+  .claim-btn {
+    width: 100%; margin-top: 14px; background: var(--neon-pink); color: #0d0221;
+    border: none; padding: 14px; font-family: 'Press Start 2P', monospace;
+    font-size: 10px; cursor: pointer; box-shadow: 0 0 20px var(--neon-pink);
+    transition: all 0.1s;
+  }
+  .claim-btn:active:not(:disabled) { transform: scale(0.98); opacity: 0.9; }
+  .claim-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .task-list { width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+  .task-row { background: var(--panel); border: 1px solid var(--text-dim); padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+  .task-row.done { opacity: 0.5; }
+  .task-icon { font-size: 18px; flex-shrink: 0; }
+  .task-info { flex: 1; min-width: 0; }
+  .task-info h4 { font-size: 11px; font-weight: 700; }
+  .task-status { font-size: 14px; flex-shrink: 0; }
+
+  /* TRADE */
+  .trade-price-box {
+    width: 100%; max-width: 460px; margin: 0 auto 12px;
+    background: var(--panel); border: 2px solid var(--neon-cyan);
+    padding: 18px; text-align: center;
+    box-shadow: 0 0 20px rgba(0,240,255,0.25);
+  }
+  .tp-label { font-size: 10px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 6px; }
+  .tp-price { font-family: 'Press Start 2P', monospace; font-size: 20px; color: var(--neon-yellow); text-shadow: 0 0 15px var(--neon-yellow); word-break: break-all; }
+  .tp-price.up { color: var(--neon-green); text-shadow: 0 0 15px var(--neon-green); }
+  .tp-price.down { color: var(--neon-pink); text-shadow: 0 0 15px var(--neon-pink); }
+  .tp-change { font-size: 11px; font-weight: 700; margin-top: 4px; }
+  .tp-change.up { color: var(--neon-green); }
+  .tp-change.down { color: var(--neon-pink); }
+  #chart { width: 100%; max-width: 460px; height: 140px; display: block; margin: 0 auto 12px; border: 2px solid var(--neon-cyan); background: var(--panel); }
+  .trade-info { width: 100%; max-width: 460px; margin: 0 auto 12px; display: flex; gap: 8px; }
+  .trade-info > div { flex: 1; background: var(--panel); border: 1px solid var(--neon-cyan); padding: 10px; text-align: center; }
+  .ti-label { font-size: 9px; color: var(--text-dim); margin-bottom: 3px; letter-spacing: 1px; }
+  .ti-value { font-size: 12px; font-weight: 700; color: var(--neon-cyan); }
+  .trade-actions { width: 100%; max-width: 460px; margin: 0 auto; display: flex; gap: 8px; }
+  .trade-actions button { flex: 1; border: none; padding: 14px; font-family: 'Press Start 2P', monospace; font-size: 9px; cursor: pointer; transition: all 0.1s; }
+  .trade-actions button:active:not(:disabled) { transform: scale(0.98); }
+  .trade-actions .buy-btn { background: var(--neon-green); color: #0d0221; box-shadow: 0 0 20px rgba(57,255,20,0.5); }
+  .trade-actions .sell-btn { background: var(--neon-pink); color: #0d0221; box-shadow: 0 0 20px rgba(255,16,240,0.5); }
+  .trade-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* LEAGUES */
+  .league-current {
+    width: 100%; max-width: 460px; margin: 0 auto 12px;
+    background: var(--panel); border: 2px solid var(--neon-yellow);
+    padding: 18px; text-align: center;
+    box-shadow: 0 0 20px rgba(255,251,0,0.25);
+  }
+  .league-icon { font-size: 44px; margin-bottom: 6px; }
+  .league-name { font-family: 'Press Start 2P', monospace; font-size: 14px; color: var(--neon-yellow); text-shadow: 0 0 12px var(--neon-yellow); }
+  .league-progress { width: 100%; height: 12px; background: var(--panel2); border: 2px solid var(--neon-yellow); overflow: hidden; margin: 10px 0 6px; }
+  .league-progress-fill { height: 100%; background: var(--neon-yellow); transition: width 0.3s; box-shadow: 0 0 12px var(--neon-yellow); }
+  .league-sub { font-size: 10px; color: var(--text-dim); }
+  .league-list { width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+  .league-row { background: var(--panel); border: 1px solid var(--text-dim); padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+  .league-row.current { border-color: var(--neon-yellow); box-shadow: 0 0 12px rgba(255,251,0,0.3); }
+  .league-row.locked { opacity: 0.4; }
+  .league-row-icon { font-size: 22px; flex-shrink: 0; }
+  .league-row-info { flex: 1; }
+  .league-row-info h4 { font-size: 12px; font-weight: 700; }
+  .league-row-info p { font-size: 9px; color: var(--text-dim); margin-top: 1px; }
+  .league-row-status { font-size: 10px; font-weight: 700; color: var(--neon-yellow); }
+
+  /* DAILY */
+  .cipher-input-row { display: flex; gap: 6px; }
+  .cipher-input-row input {
+    flex: 1; background: var(--panel2); border: 2px solid var(--neon-cyan);
+    padding: 12px; color: var(--neon-cyan); font-family: 'Press Start 2P', monospace;
+    font-size: 12px; text-align: center; outline: none; letter-spacing: 3px; text-transform: uppercase;
+  }
+  .cipher-input-row input:focus { box-shadow: 0 0 15px var(--neon-cyan); }
+  .cipher-input-row button {
+    background: var(--neon-cyan); color: #0d0221; border: none; padding: 0 16px;
+    font-family: 'Press Start 2P', monospace; font-size: 9px; cursor: pointer;
+  }
+  .cipher-input-row button:active:not(:disabled) { opacity: 0.85; }
+  .cipher-input-row button:disabled { opacity: 0.4; }
+  .cipher-hint { font-size: 9px; color: var(--text-dim); margin-top: 8px; text-align: center; }
+  .combo-slots { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
+  .combo-slot {
+    width: 56px; height: 56px; background: var(--panel2); border: 2px dashed var(--neon-pink);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; cursor: pointer; transition: all 0.1s;
+  }
+  .combo-slot.filled { border-style: solid; background: rgba(255,16,240,0.15); box-shadow: 0 0 10px var(--neon-pink); }
+  .combo-slot:active { transform: scale(0.95); }
+  .combo-options { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+  .combo-option {
+    width: 44px; height: 44px; background: var(--panel2); border: 1px solid var(--neon-cyan);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; cursor: pointer; transition: all 0.1s;
+  }
+  .combo-option:active { transform: scale(0.92); }
+  .combo-option.used { opacity: 0.2; pointer-events: none; }
+  .combo-submit {
+    width: 100%; background: var(--neon-pink); color: #0d0221; border: none;
+    padding: 12px; font-family: 'Press Start 2P', monospace; font-size: 9px;
+    cursor: pointer; box-shadow: 0 0 15px var(--neon-pink);
+  }
+  .combo-submit:active:not(:disabled) { opacity: 0.85; }
+  .combo-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+  .autotap-toggle { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--text-dim); }
+  .autotap-toggle span { font-size: 12px; font-weight: 700; }
+  .toggle-switch { width: 48px; height: 26px; background: var(--panel2); border: 2px solid var(--text-dim); position: relative; cursor: pointer; transition: all 0.2s; }
+  .toggle-switch.on { border-color: var(--neon-green); box-shadow: 0 0 12px var(--neon-green); }
+  .toggle-switch::after { content: ''; position: absolute; width: 18px; height: 18px; background: var(--text-dim); top: 2px; left: 2px; transition: all 0.2s; }
+  .toggle-switch.on::after { background: var(--neon-green); transform: translateX(22px); box-shadow: 0 0 8px var(--neon-green); }
+
+  /* DROP GAME */
+  .drop-game-area {
+    width: 100%; max-width: 460px; margin: 0 auto;
+    height: 300px; background: var(--panel); border: 2px solid var(--neon-green);
+    position: relative; overflow: hidden;
+    box-shadow: inset 0 0 30px rgba(57,255,20,0.1), 0 0 20px rgba(57,255,20,0.3);
+  }
+  .drop-basket {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    font-size: 44px; transition: left 0.08s; z-index: 2;
+  }
+  .drop-item { position: absolute; font-size: 28px; z-index: 1; animation: dropFall 2s linear forwards; }
+  @keyframes dropFall { from { top: -40px; } to { top: 320px; } }
+  .drop-controls { display: flex; gap: 8px; margin-top: 10px; }
+  .drop-controls button {
+    flex: 1; background: var(--panel); border: 2px solid var(--neon-cyan);
+    padding: 14px; color: var(--neon-cyan); font-size: 18px; cursor: pointer; font-weight: 700;
+  }
+  .drop-controls button:active { background: var(--panel2); }
+  .drop-score { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-dim); margin-bottom: 8px; }
+  .drop-score span { color: var(--neon-green); font-family: 'Press Start 2P', monospace; font-size: 14px; text-shadow: 0 0 10px var(--neon-green); }
+
+  /* PROFILE */
+  .profile-card {
+    width: 100%; max-width: 460px; margin: 0 auto 12px;
+    background: var(--panel); border: 2px solid var(--neon-pink);
+    padding: 20px; text-align: center;
+    box-shadow: 0 0 20px rgba(255,16,240,0.25);
+  }
+  .profile-avatar {
+    width: 90px; height: 90px; background: var(--panel2); border: 3px solid var(--neon-green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 50px; margin: 0 auto 12px; cursor: pointer;
+    box-shadow: 0 0 20px var(--neon-green);
+    clip-path: polygon(15% 0, 85% 0, 100% 15%, 100% 85%, 85% 100%, 15% 100%, 0 85%, 0 15%);
+  }
+  .profile-avatar:active { transform: scale(0.95); }
+  .profile-name { font-family: 'Press Start 2P', monospace; font-size: 13px; color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); margin-bottom: 6px; word-break: break-all; }
+  .profile-id { font-size: 10px; color: var(--text-dim); }
+  .profile-id span { color: var(--neon-cyan); font-weight: 700; }
+  .profile-stats { width: 100%; max-width: 460px; margin: 0 auto 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ps-box { background: var(--panel); border: 1px solid var(--neon-cyan); padding: 10px; }
+  .ps-label { font-size: 9px; color: var(--text-dim); margin-bottom: 3px; letter-spacing: 1px; }
+  .ps-value { font-size: 14px; font-weight: 700; color: var(--neon-cyan); }
+  .profile-inputs { width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .profile-inputs input { background: var(--panel); border: 2px solid var(--neon-cyan); padding: 12px; color: var(--text); font-size: 13px; outline: none; }
+  .profile-inputs input:focus { box-shadow: 0 0 12px var(--neon-cyan); }
+  .profile-inputs button { background: var(--neon-green); color: #0d0221; border: none; padding: 12px; font-family: 'Press Start 2P', monospace; font-size: 9px; cursor: pointer; box-shadow: 0 0 15px var(--neon-green); }
+  .profile-inputs button:active { opacity: 0.85; transform: scale(0.98); }
+
+  /* RESET */
+  .reset-btn {
+    margin: 20px auto; display: block; width: 100%; max-width: 460px;
+    background: transparent; border: 2px solid var(--neon-pink);
+    padding: 12px; color: var(--neon-pink); font-family: 'Press Start 2P', monospace;
+    font-size: 9px; cursor: pointer;
+  }
+  .reset-btn:active { background: rgba(255,16,240,0.1); }
+
+  /* NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(13,2,33,0.95);
+    display: flex; padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
+    border-top: 2px solid var(--neon-green); z-index: 100;
+    box-shadow: 0 -2px 20px rgba(57,255,20,0.3);
+    overflow-x: auto;
+  }
+  .bottom-nav::-webkit-scrollbar { display: none; }
+  .nav-item {
+    flex: 1; min-width: 52px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: none; border: none; color: var(--text-dim);
+    font-size: 8px; cursor: pointer; padding: 6px 2px;
+    transition: all 0.15s; font-weight: 700;
+  }
+  .nav-item:active { transform: scale(0.9); }
+  .nav-item.active { color: var(--neon-green); text-shadow: 0 0 8px var(--neon-green); }
+  .nav-item .nav-icon { font-size: 18px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(20px);
+    background: var(--panel); color: var(--text); padding: 12px 20px;
+    border: 2px solid var(--neon-green); font-size: 12px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: all 0.25s;
+    z-index: 1000; box-shadow: 0 0 25px rgba(57,255,20,0.5);
+    max-width: 90vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--neon-green); }
+  .toast.error { border-color: var(--neon-pink); }
+</style>
 </head>
 <body>
-  <header class="header">
-    <div class="logo"><div class="logo-mark">К</div>КредитБанк</div>
-    <nav class="nav" id="nav"></nav>
-  </header>
 
-  <!-- ГЛАВНАЯ -->
-  <main class="main" id="view-home">
-    <div class="layout">
-      <section class="promo">
-        <h1>Кредит в звёздах<br>за пару минут</h1>
-        <p>Оставьте заявку — админ увидит её и свяжется с вами.</p>
-        <ul class="promo-list">
-          <li><span class="dot">⭐</span> Сумма от 1 до 1 000 000 звёзд</li>
-          <li><span class="dot">⏱</span> Срок от 1 часа до 7 дней</li>
-          <li><span class="dot">🔒</span> Только для зарегистрированных</li>
-          <li><span class="dot">📩</span> Уведомление приходит админу</li>
-        </ul>
-      </section>
-      <section class="card">
-        <h2>Заявка на кредит</h2>
-        <div class="sub">Заявка уйдёт главному админу</div>
-        <div class="demo-badge">Демонстрационная форма. Не является банком.</div>
-        <form id="form-apply">
-          <label>Имя</label>
-          <input name="name" placeholder="Иван" required>
-          <label>Сумма в звёздах ⭐</label>
-          <input name="amount" type="number" min="1" max="1000000" placeholder="1000" required>
-          <label>Срок</label>
-          <select name="term">
-            <option value="1h">1 час</option><option value="3h">3 часа</option>
-            <option value="6h">6 часов</option><option value="12h">12 часов</option>
-            <option value="1d">1 день</option><option value="2d">2 дня</option>
-            <option value="3d">3 дня</option><option value="5d">5 дней</option>
-            <option value="7d">7 дней</option>
-          </select>
-          <button type="submit" id="btn-apply">Отправить заявку</button>
-        </form>
-        <div id="msg-apply" class="msg"></div>
-      </section>
-    </div>
-  </main>
+<div class="top-bar">
+  <div class="brand">TAGEN</div>
+  <div class="user-chip" id="topUser">🐹 Игрок</div>
+</div>
 
-  <!-- ВХОД / РЕГИСТРАЦИЯ -->
-  <main class="main hidden" id="view-auth">
-    <div class="card" style="max-width:400px;">
-      <h2>КредитБанк</h2>
-      <div class="sub">Войдите или создайте аккаунт</div>
-      <div class="tabs">
-        <div class="tab active" data-mode="login">Вход</div>
-        <div class="tab" data-mode="register">Регистрация</div>
+<div class="screens">
+
+  <!-- TAP -->
+  <div class="screen active" id="screenTap">
+    <div class="stats">
+      <div class="balance"><span class="coin-emoji">🪙</span> <span id="balance">0</span></div>
+      <div class="profit">ДОХОД: <span id="profitHour">+0</span>/час</div>
+      <div class="tap-meta">
+        <span>ТАПОВ: <span id="tapCount">0</span></span>
+        <span>LVL: <span id="levelText">1</span></span>
+        <span id="leagueTag">🥉 BRONZE</span>
       </div>
-      <form id="form-auth">
-        <label>Логин</label>
-        <input name="login" required minlength="3">
-        <label>Пароль</label>
-        <input name="password" type="password" required minlength="4">
-        <button type="submit" id="btn-auth">Войти</button>
-      </form>
-      <div id="msg-auth" class="msg"></div>
     </div>
-  </main>
+    <div class="hamster-wrap">
+      <div class="level-badge" id="levelBadge">LVL 1</div>
+      <div class="hamster" id="hamster">🐹</div>
+    </div>
+    <div class="energy-section">
+      <div class="energy-row">
+        <span class="energy-label">⚡ ЭНЕРГИЯ</span>
+        <span><span id="energyText">500</span>/<span id="maxEnergyText">500</span></span>
+      </div>
+      <div class="energy-bar"><div class="energy-fill" id="energyFill"></div></div>
+    </div>
+    <button class="boost-btn" id="boostBtn">🎁 DAILY REWARD</button>
+  </div>
 
-  <!-- ПРОФИЛЬ -->
-  <div class="wrap hidden" id="view-profile">
-    <div class="box">
-      <h1 id="profile-title">Профиль</h1>
-      <div class="sub" id="profile-sub"></div>
+  <!-- MINE -->
+  <div class="screen" id="screenMine">
+    <div class="screen-header"><h2>MINE</h2><p>Покупай карточки — расти доход</p></div>
+    <div class="cards" id="cardsContainer"></div>
+  </div>
+
+  <!-- LEAGUES -->
+  <div class="screen" id="screenLeagues">
+    <div class="screen-header"><h2>LEAGUES</h2><p>Повышай ранг</p></div>
+    <div class="league-current">
+      <div class="league-icon" id="leagueIcon">🥉</div>
+      <div class="league-name" id="leagueName">BRONZE</div>
+      <div class="league-progress"><div class="league-progress-fill" id="leagueProgressFill" style="width:0%"></div></div>
+      <div class="league-sub"><span id="leagueProgressText">0 / 10000</span></div>
     </div>
-    <div class="box">
-      <h1>Мои заявки</h1>
-      <div class="sub">Все ваши заявки и их статус</div>
-      <div id="profile-list"></div>
+    <div class="league-list" id="leagueList"></div>
+  </div>
+
+  <!-- DAILY -->
+  <div class="screen" id="screenDaily">
+    <div class="screen-header"><h2>DAILY</h2><p>Шифр, комбо, сундук</p></div>
+
+    <div class="panel">
+      <h3>🔐 ШИФР</h3>
+      <p>Введи код — получи +10 000</p>
+      <div class="cipher-input-row">
+        <input type="text" id="cipherInput" placeholder="КОД" maxlength="8">
+        <button id="cipherBtn">OK</button>
+      </div>
+      <div class="cipher-hint" id="cipherHint">Подсказка: TAP</div>
+    </div>
+
+    <div class="panel">
+      <h3>🎯 КОМБО</h3>
+      <p>Выбери 3 правильные карточки — +50 000</p>
+      <div class="combo-slots" id="comboSlots">
+        <div class="combo-slot" data-slot="0">?</div>
+        <div class="combo-slot" data-slot="1">?</div>
+        <div class="combo-slot" data-slot="2">?</div>
+      </div>
+      <div class="combo-options" id="comboOptions"></div>
+      <button class="combo-submit" id="comboSubmit" disabled>ПРОВЕРИТЬ</button>
+    </div>
+
+    <div class="panel" style="border-color:var(--neon-yellow);">
+      <h3 style="color:var(--neon-yellow);text-shadow:0 0 8px var(--neon-yellow);">🎰 СУНДУК</h3>
+      <p>Раз в день — от 1 000 до 100 000</p>
+      <button class="claim-btn" id="luckyBtn" style="margin-top:10px;">ОТКРЫТЬ</button>
+    </div>
+
+    <div class="panel" style="border-color:var(--neon-green);">
+      <h3 style="color:var(--neon-green);text-shadow:0 0 8px var(--neon-green);">🤖 AUTO-TAP</h3>
+      <p>5 тапов/сек. Доступен в Silver лиге.</p>
+      <div class="autotap-toggle">
+        <span>Включить</span>
+        <div class="toggle-switch" id="autotapToggle"></div>
+      </div>
     </div>
   </div>
 
-  <!-- АДМИН -->
-  <div class="wrap hidden" id="view-admin">
-    <div class="box">
-      <h1>Панель администратора</h1>
-      <div class="sub">Все заявки пользователей</div>
-      <div class="tabs">
-        <div class="tab active" data-atab="apps">Заявки</div>
-        <div class="tab" data-atab="users">Пользователи</div>
-      </div>
-      <div id="admin-apps"></div>
-      <div id="admin-users" class="hidden"></div>
+  <!-- DROP -->
+  <div class="screen" id="screenDrop">
+    <div class="screen-header"><h2>DROP GAME</h2><p>Лови монеты</p></div>
+    <div class="drop-score">ПОЙМАНО: <span id="dropScore">0</span></div>
+    <div class="drop-game-area" id="dropArea">
+      <div class="drop-basket" id="dropBasket">🧺</div>
+    </div>
+    <div class="drop-controls">
+      <button id="dropLeft">⬅️</button>
+      <button id="dropStart">▶️ START</button>
+      <button id="dropRight">➡️</button>
     </div>
   </div>
 
-  <footer class="footer">© 2026 КредитБанк (демо). Не является финансовой организацией.</footer>
+  <!-- TRADE -->
+  <div class="screen" id="screenTrade">
+    <div class="screen-header"><h2>TRADE</h2><p>$HAMS / USDT</p></div>
+    <div class="trade-price-box">
+      <div class="tp-label">HAMS / USDT</div>
+      <div class="tp-price" id="tradePrice">$1.0000</div>
+      <div class="tp-change" id="tradeChange">0.00%</div>
+    </div>
+    <canvas id="chart"></canvas>
+    <div class="trade-info">
+      <div><div class="ti-label">КОШЕЛЁК</div><div class="ti-value" id="tradeBalance">0 🪙</div></div>
+      <div><div class="ti-label">HAMS</div><div class="ti-value" id="tradeHams">0</div></div>
+      <div><div class="ti-label">СТОИМОСТЬ</div><div class="ti-value" id="tradeValue">$0.00</div></div>
+    </div>
+    <div class="trade-actions">
+      <button class="buy-btn" id="tradeBuy">BUY 100</button>
+      <button class="sell-btn" id="tradeSell">SELL ALL</button>
+    </div>
+  </div>
 
-  <script>
-    const $ = id => document.getElementById(id);
-    const STATUS = { new: 'На рассмотрении', approved: 'Одобрено', rejected: 'Отклонено' };
-    let me = null;
+  <!-- BOOST -->
+  <div class="screen" id="screenBoost">
+    <div class="screen-header"><h2>BOOSTS</h2><p>Ускоряй прокачку</p></div>
+    <div class="boost-list">
+      <div class="boost-item" id="boostTap">
+        <div class="bi-icon">⚡</div>
+        <div class="bi-info"><h3>Full Energy</h3><p>Восстановить энергию</p></div>
+        <div class="bi-count" id="boostTapCount">3</div>
+      </div>
+      <div class="boost-item" id="boostMulti">
+        <div class="bi-icon">💥</div>
+        <div class="bi-info"><h3>Turbo x5</h3><p>x5 доход на 10 сек</p></div>
+        <div class="bi-count" id="boostMultiCount">1</div>
+      </div>
+      <div class="boost-item" id="boostDaily">
+        <div class="bi-icon">🎁</div>
+        <div class="bi-info"><h3>Daily Reward</h3><p>+5000 монет</p></div>
+        <div class="bi-count" id="boostDailyCount">1</div>
+      </div>
+    </div>
+    <button class="reset-btn" id="resetBtn">🗑️ RESET</button>
+  </div>
 
-    function show(view) {
-      ['home', 'auth', 'profile', 'admin'].forEach(v => {
-        $('view-' + v).classList.toggle('hidden', v !== view);
-      });
-    }
+  <!-- FRIENDS -->
+  <div class="screen" id="screenFriends">
+    <div class="screen-header"><h2>FRIENDS</h2><p>Приглашай друзей</p></div>
+    <div class="invite-box">
+      <div class="big-icon">🎁</div>
+      <h3>ПРИГЛАСИ ДРУГА</h3>
+      <p>Ты и друг — по 5000 монет</p>
+      <button class="invite-btn" id="inviteBtn">ПРИГЛАСИТЬ</button>
+    </div>
+    <div class="friend-list">
+      <div class="friend-row"><div class="friend-avatar">🐸</div><div class="friend-name">Друг 1</div><div class="friend-earn">+5000</div></div>
+      <div class="friend-row"><div class="friend-avatar">🐱</div><div class="friend-name">Друг 2</div><div class="friend-earn">+5000</div></div>
+      <div class="friend-row"><div class="friend-avatar">🦊</div><div class="friend-name">Друг 3</div><div class="friend-earn">+5000</div></div>
+    </div>
+  </div>
 
-    function renderNav() {
-      const nav = $('nav');
-      if (!me) {
-        nav.innerHTML = '<a id="nav-login">Войти</a>';
-        $('nav-login').onclick = () => { show('auth'); };
-        $('btn-apply').disabled = true;
-        $('msg-apply').textContent = 'Сначала войдите в аккаунт';
-        $('msg-apply').className = 'msg err';
-      } else {
-        nav.innerHTML = `
-          <a id="nav-home">Главная</a>
-          <a id="nav-profile">Профиль (${me.login})</a>
-          ${me.role === 'admin' ? '<a id="nav-admin">Админ-панель</a>' : ''}
-          <a id="nav-logout">Выйти</a>`;
-        $('nav-home').onclick = () => { show('home'); loadMe(); };
-        $('nav-profile').onclick = () => { loadProfile(); };
-        $('nav-logout').onclick = logout;
-        if (me.role === 'admin') $('nav-admin').onclick = () => { loadAdmin(); };
-        $('btn-apply').disabled = false;
-        $('msg-apply').textContent = '';
-      }
-    }
+  <!-- WALLET -->
+  <div class="screen" id="screenWallet">
+    <div class="screen-header"><h2>WALLET</h2><p>Твой кошелёк</p></div>
+    <div class="wallet-balance">
+      <div class="wb-label">БАЛАНС</div>
+      <div class="wb-value" id="walletBalance">0 🪙</div>
+      <div class="wb-sub">≈ <span id="walletUsd">$0.00</span></div>
+    </div>
+    <div class="wallet-actions">
+      <button id="walletDeposit">⬇️ ДЕПОЗИТ</button>
+      <button id="walletWithdraw">⬆️ ВЫВОД</button>
+    </div>
+    <div class="tx-list" id="txList"></div>
+  </div>
 
-    async function loadMe() {
-      const r = await fetch('/api/me');
-      if (r.ok) { me = await r.json(); } else { me = null; }
-      renderNav();
-    }
+  <!-- AIRDROP -->
+  <div class="screen" id="screenAirdrop">
+    <div class="screen-header"><h2>AIRDROP</h2><p>Выполняй задания</p></div>
+    <div class="airdrop-card">
+      <div class="ad-icon">🪂</div>
+      <h3>SEASON 1</h3>
+      <p>Выполни все задания</p>
+      <div class="progress-bar"><div class="progress-fill" id="airdropProgress" style="width:0%"></div></div>
+      <div class="progress-text"><span id="airdropDone">0</span> / 7</div>
+      <button class="claim-btn" id="airdropClaim" disabled>ЗАБРАТЬ</button>
+    </div>
+    <div class="task-list" id="taskList"></div>
+  </div>
 
-    // ---- Авторизация ----
-    let authMode = 'login';
-    document.querySelectorAll('.tab[data-mode]').forEach(t => {
-      t.onclick = () => {
-        document.querySelectorAll('.tab[data-mode]').forEach(x => x.classList.remove('active'));
-        t.classList.add('active');
-        authMode = t.dataset.mode;
-        $('btn-auth').textContent = authMode === 'login' ? 'Войти' : 'Зарегистрироваться';
-        $('msg-auth').textContent = '';
-      };
+  <!-- PROFILE -->
+  <div class="screen" id="screenProfile">
+    <div class="screen-header"><h2>PROFILE</h2><p>Статистика</p></div>
+    <div class="profile-card">
+      <div class="profile-avatar" id="profileAvatar">🐹</div>
+      <div class="profile-name" id="profileName">Игрок</div>
+      <div class="profile-id">ID: <span id="profileId">#000000</span></div>
+    </div>
+    <div class="profile-stats">
+      <div class="ps-box"><div class="ps-label">ТАПОВ</div><div class="ps-value" id="psTaps">0</div></div>
+      <div class="ps-box"><div class="ps-label">LVL</div><div class="ps-value" id="psLevel">1</div></div>
+      <div class="ps-box"><div class="ps-label">ДОХОД</div><div class="ps-value" id="psProfit">+0</div></div>
+      <div class="ps-box"><div class="ps-label">HAMS</div><div class="ps-value" id="psHams">0</div></div>
+      <div class="ps-box"><div class="ps-label">КАРТОЧЕК</div><div class="ps-value" id="psCards">0</div></div>
+      <div class="ps-box"><div class="ps-label">ЛИГА</div><div class="ps-value" id="psLeague">BRONZE</div></div>
+    </div>
+    <div class="profile-inputs">
+      <input type="text" id="inputName" placeholder="Имя" maxlength="20">
+      <input type="text" id="inputAvatar" placeholder="Эмодзи" maxlength="4">
+      <button id="saveProfile">💾 СОХРАНИТЬ</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-item active" data-screen="tap"><span class="nav-icon">🐹</span><span>TAP</span></button>
+  <button class="nav-item" data-screen="mine"><span class="nav-icon">⛏️</span><span>MINE</span></button>
+  <button class="nav-item" data-screen="leagues"><span class="nav-icon">🏆</span><span>LEAGUE</span></button>
+  <button class="nav-item" data-screen="daily"><span class="nav-icon">📅</span><span>DAILY</span></button>
+  <button class="nav-item" data-screen="drop"><span class="nav-icon">🎮</span><span>DROP</span></button>
+  <button class="nav-item" data-screen="trade"><span class="nav-icon">📈</span><span>TRADE</span></button>
+  <button class="nav-item" data-screen="boost"><span class="nav-icon">🚀</span><span>BOOST</span></button>
+  <button class="nav-item" data-screen="friends"><span class="nav-icon">👥</span><span>FRIENDS</span></button>
+  <button class="nav-item" data-screen="wallet"><span class="nav-icon">💼</span><span>WALLET</span></button>
+  <button class="nav-item" data-screen="airdrop"><span class="nav-icon">🪂</span><span>AIRDROP</span></button>
+  <button class="nav-item" data-screen="profile"><span class="nav-icon">👤</span><span>PROFILE</span></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ STATE ============
+const KEY = 'tagenArcadeV1';
+const defaultState = {
+  playerName: 'Игрок', playerAvatar: '🐹', playerAvatarOverride: false,
+  playerId: '#' + Math.floor(100000 + Math.random() * 900000),
+  balance: 0, tapLevel: 1, energy: 500, maxEnergy: 500,
+  profitPerHour: 0, level: 1, tapCount: 0,
+  boostClaimed: false, inviteUsed: false,
+  boostTapLeft: 3, boostMultiLeft: 1,
+  turboActive: false, turboEnd: 0,
+  hams: 0, hamsPrice: 1.0, priceHistory: [1.0],
+  league: 0,
+  cipherSolved: false, cipherCode: 'TAP',
+  comboSolved: false, comboSlots: [null, null, null], comboAnswer: [],
+  luckyClaimed: false,
+  autotapEnabled: false, autotapUnlocked: false,
+  dropScore: 0,
+  cards: [
+    { id: 'c1', name: 'Стейкинг', icon: '📈', desc: '+500/час', price: 1000, profit: 500, bought: false },
+    { id: 'c2', name: 'DeFi 2.0', icon: '🏦', desc: '+1500/час', price: 3000, profit: 1500, bought: false },
+    { id: 'c3', name: 'Трейдинг-бот', icon: '🤖', desc: '+4000/час', price: 8000, profit: 4000, bought: false },
+    { id: 'c4', name: 'Лицензия SEC', icon: '📜', desc: '+10000/час', price: 20000, profit: 10000, bought: false },
+    { id: 'c5', name: 'Крипто-фонд', icon: '💼', desc: '+25000/час', price: 50000, profit: 25000, bought: false },
+    { id: 'c6', name: 'Хедж-фонд', icon: '🏛️', desc: '+60000/час', price: 120000, profit: 60000, bought: false },
+  ],
+  tasks: [
+    { id: 't1', name: 'Сделай 100 тапов', icon: '👆', done: false },
+    { id: 't2', name: 'Купи карточку', icon: '🃏', done: false },
+    { id: 't3', name: 'Пригласи друга', icon: '👥', done: false },
+    { id: 't4', name: 'Забери daily', icon: '🎁', done: false },
+    { id: 't5', name: '10000 монет', icon: '💰', done: false },
+    { id: 't6', name: 'Первая сделка', icon: '📈', done: false },
+    { id: 't7', name: 'Реши шифр', icon: '🔐', done: false },
+  ],
+  airdropClaimed: false, txHistory: [],
+};
+const LEAGUES = [
+  { name: 'BRONZE', icon: '🥉', min: 0 },
+  { name: 'SILVER', icon: '🥈', min: 10000 },
+  { name: 'GOLD', icon: '🥇', min: 50000 },
+  { name: 'PLATINUM', icon: '💎', min: 200000 },
+  { name: 'DIAMOND', icon: '💠', min: 1000000 },
+];
+
+let state = JSON.parse(JSON.stringify(defaultState));
+
+function loadState() {
+  const saved = localStorage.getItem(KEY);
+  if (!saved) return;
+  try {
+    const p = JSON.parse(saved);
+    if (p.cards) { p.cards.forEach(pc => { const f = state.cards.find(c => c.id === pc.id); if (f) Object.assign(f, pc); }); delete p.cards; }
+    if (p.tasks) { p.tasks.forEach(pt => { const f = state.tasks.find(t => t.id === pt.id); if (f) Object.assign(f, pt); }); delete p.tasks; }
+    state = { ...state, ...p };
+    if (!Array.isArray(state.priceHistory) || state.priceHistory.length === 0) state.priceHistory = [state.hamsPrice || 1.0];
+    if (state.turboActive && Date.now() >= state.turboEnd) state.turboActive = false;
+  } catch(e) { console.warn('load error', e); }
+}
+loadState();
+
+// ============ DOM ============
+const $ = id => document.getElementById(id);
+const dom = {
+  balance: $('balance'), profitHour: $('profitHour'), levelBadge: $('levelBadge'),
+  hamster: $('hamster'), energyText: $('energyText'), maxEnergyText: $('maxEnergyText'),
+  energyFill: $('energyFill'), cardsContainer: $('cardsContainer'),
+  boostBtn: $('boostBtn'), inviteBtn: $('inviteBtn'),
+  tapCount: $('tapCount'), levelText: $('levelText'), leagueTag: $('leagueTag'),
+  boostTap: $('boostTap'), boostMulti: $('boostMulti'), boostDaily: $('boostDaily'),
+  boostTapCount: $('boostTapCount'), boostMultiCount: $('boostMultiCount'),
+  boostDailyCount: $('boostDailyCount'), resetBtn: $('resetBtn'),
+  walletBalance: $('walletBalance'), walletUsd: $('walletUsd'),
+  walletDeposit: $('walletDeposit'), walletWithdraw: $('walletWithdraw'), txList: $('txList'),
+  airdropProgress: $('airdropProgress'), airdropDone: $('airdropDone'),
+  airdropClaim: $('airdropClaim'), taskList: $('taskList'),
+  topUser: $('topUser'),
+  tradePrice: $('tradePrice'), tradeChange: $('tradeChange'),
+  tradeBalance: $('tradeBalance'), tradeHams: $('tradeHams'), tradeValue: $('tradeValue'),
+  tradeBuy: $('tradeBuy'), tradeSell: $('tradeSell'), chart: $('chart'),
+  profileAvatar: $('profileAvatar'), profileName: $('profileName'), profileId: $('profileId'),
+  psTaps: $('psTaps'), psLevel: $('psLevel'), psProfit: $('psProfit'),
+  psHams: $('psHams'), psCards: $('psCards'), psLeague: $('psLeague'),
+  inputName: $('inputName'), inputAvatar: $('inputAvatar'), saveProfile: $('saveProfile'),
+  toast: $('toast'),
+  leagueIcon: $('leagueIcon'), leagueName: $('leagueName'),
+  leagueProgressFill: $('leagueProgressFill'), leagueProgressText: $('leagueProgressText'),
+  leagueList: $('leagueList'),
+  cipherInput: $('cipherInput'), cipherBtn: $('cipherBtn'), cipherHint: $('cipherHint'),
+  comboSlots: $('comboSlots'), comboOptions: $('comboOptions'), comboSubmit: $('comboSubmit'),
+  luckyBtn: $('luckyBtn'), autotapToggle: $('autotapToggle'),
+  dropArea: $('dropArea'), dropBasket: $('dropBasket'), dropScore: $('dropScore'),
+  dropLeft: $('dropLeft'), dropRight: $('dropRight'), dropStart: $('dropStart'),
+};
+
+// ============ SAVE ============
+let saveTimer = null;
+function save() { if (saveTimer) return; saveTimer = setTimeout(() => { saveTimer = null; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }, 250); }
+function saveNow() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+// ============ TOAST ============
+let toastTimer = null;
+function toast(msg, type = '') { dom.toast.textContent = msg; dom.toast.className = 'toast show ' + type; clearTimeout(toastTimer); toastTimer = setTimeout(() => { dom.toast.className = 'toast ' + type; }, 2200); }
+
+// ============ HELPERS ============
+function formatNum(n) { n = Math.floor(n); if (n >= 1e9) return (n/1e9).toFixed(1)+'B'; if (n >= 1e6) return (n/1e6).toFixed(1)+'M'; if (n >= 1e3) return (n/1e3).toFixed(1)+'K'; return n.toString(); }
+function addTx(icon, name, amount, isPlus) { state.txHistory.unshift({ icon, name, amount, isPlus, time: Date.now() }); if (state.txHistory.length > 30) state.txHistory.pop(); }
+function getLeague() { let l = 0; for (let i = 0; i < LEAGUES.length; i++) if (state.balance >= LEAGUES[i].min) l = i; return l; }
+
+function updateLevel() {
+  const lvl = Math.floor(state.balance / 5000) + 1;
+  if (lvl > state.level) { state.level = lvl; if (!state.playerAvatarOverride) dom.hamster.textContent = lvl >= 15 ? '👑' : (lvl >= 10 ? '🎩' : (lvl >= 5 ? '😎' : '🐹')); }
+  dom.levelBadge.textContent = 'LVL ' + state.level;
+  dom.levelText.textContent = state.level;
+}
+
+function updateLeague() {
+  const l = getLeague();
+  if (l > state.league) { state.league = l; if (l >= 1) state.autotapUnlocked = true; }
+  const cur = LEAGUES[state.league];
+  const next = LEAGUES[state.league + 1];
+  dom.leagueTag.textContent = cur.icon + ' ' + cur.name;
+  dom.leagueIcon.textContent = cur.icon;
+  dom.leagueName.textContent = cur.name;
+  if (next) {
+    const pct = Math.min(100, ((state.balance - cur.min) / (next.min - cur.min)) * 100);
+    dom.leagueProgressFill.style.width = pct + '%';
+    dom.leagueProgressText.textContent = formatNum(state.balance) + ' / ' + formatNum(next.min);
+  } else {
+    dom.leagueProgressFill.style.width = '100%';
+    dom.leagueProgressText.textContent = 'MAX LEAGUE';
+  }
+  renderLeagueList();
+}
+
+function renderLeagueList() {
+  dom.leagueList.innerHTML = '';
+  LEAGUES.forEach((lg, i) => {
+    const row = document.createElement('div');
+    row.className = 'league-row' + (i === state.league ? ' current' : '') + (i > state.league ? ' locked' : '');
+    row.innerHTML = `<div class="league-row-icon">${lg.icon}</div><div class="league-row-info"><h4>${lg.name}</h4><p>от ${formatNum(lg.min)}</p></div><div class="league-row-status">${i === state.league ? 'ТЕКУЩАЯ' : i < state.league ? '✅' : '🔒'}</div>`;
+    dom.leagueList.appendChild(row);
+  });
+}
+
+// ============ RENDER ============
+function render() {
+  dom.balance.textContent = formatNum(state.balance);
+  dom.profitHour.textContent = '+' + formatNum(state.profitPerHour);
+  dom.energyText.textContent = Math.floor(state.energy);
+  dom.maxEnergyText.textContent = state.maxEnergy;
+  dom.energyFill.style.width = Math.min(100, (state.energy / state.maxEnergy * 100)) + '%';
+  dom.tapCount.textContent = formatNum(state.tapCount);
+  dom.topUser.textContent = state.playerAvatar + ' ' + state.playerName;
+  dom.boostBtn.disabled = state.boostClaimed;
+  dom.boostBtn.textContent = state.boostClaimed ? '✅ ПОЛУЧЕНО' : '🎁 DAILY REWARD';
+  dom.inviteBtn.disabled = state.inviteUsed;
+  dom.inviteBtn.textContent = state.inviteUsed ? '✅ ПРИГЛАШЕНО' : 'ПРИГЛАСИТЬ';
+  dom.boostTapCount.textContent = state.boostTapLeft;
+  dom.boostMultiCount.textContent = state.boostMultiLeft;
+  dom.boostDailyCount.textContent = state.boostClaimed ? '0' : '1';
+  dom.boostTap.classList.toggle('disabled', state.boostTapLeft <= 0);
+  dom.boostMulti.classList.toggle('disabled', state.boostMultiLeft <= 0 || state.turboActive);
+  dom.boostDaily.classList.toggle('disabled', state.boostClaimed);
+  dom.walletBalance.textContent = formatNum(state.balance) + ' 🪙';
+  dom.walletUsd.textContent = '$' + (state.balance * 0.001).toFixed(2);
+  renderCards(); renderTasks(); renderTx(); renderTrade(); renderProfile(); renderDaily(); updateLevel(); updateLeague(); checkTasks();
+}
+
+function renderCards() {
+  dom.cardsContainer.innerHTML = '';
+  state.cards.forEach(card => {
+    const el = document.createElement('div');
+    const bought = card.bought; const locked = !bought && state.balance < card.price;
+    el.className = 'card' + (bought ? ' bought' : '') + (locked ? ' locked' : '');
+    el.innerHTML = `<div class="card-icon">${card.icon}</div><div class="card-info"><h3>${card.name}</h3><p>${card.desc}</p></div><div class="card-price ${bought ? 'locked' : ''}">${bought ? 'КУПЛЕНО' : formatNum(card.price) + ' 🪙'}</div>`;
+    if (!bought && !locked) el.addEventListener('click', () => buyCard(card));
+    dom.cardsContainer.appendChild(el);
+  });
+}
+
+function renderTasks() {
+  dom.taskList.innerHTML = '';
+  state.tasks.forEach(task => {
+    const row = document.createElement('div');
+    row.className = 'task-row' + (task.done ? ' done' : '');
+    row.innerHTML = `<div class="task-icon">${task.icon}</div><div class="task-info"><h4>${task.name}</h4></div><div class="task-status">${task.done ? '✅' : '⏳'}</div>`;
+    dom.taskList.appendChild(row);
+  });
+  const done = state.tasks.filter(t => t.done).length;
+  dom.airdropDone.textContent = done;
+  dom.airdropProgress.style.width = (done / state.tasks.length * 100) + '%';
+  dom.airdropClaim.disabled = done < state.tasks.length || state.airdropClaimed;
+  dom.airdropClaim.textContent = state.airdropClaimed ? '✅ ПОЛУЧЕНО' : 'ЗАБРАТЬ';
+}
+
+function renderTx() {
+  dom.txList.innerHTML = '';
+  if (state.txHistory.length === 0) { dom.txList.innerHTML = '<div class="empty-state">Нет транзакций</div>'; return; }
+  state.txHistory.forEach(tx => {
+    const row = document.createElement('div'); row.className = 'tx-row';
+    row.innerHTML = `<div class="tx-icon">${tx.icon}</div><div class="tx-info"><h4>${tx.name}</h4><p>${new Date(tx.time).toLocaleString('ru-RU')}</p></div><div class="tx-amount ${tx.isPlus ? 'plus' : 'minus'}">${tx.isPlus ? '+' : '-'}${formatNum(tx.amount)} 🪙</div>`;
+    dom.txList.appendChild(row);
+  });
+}
+
+function renderTrade() {
+  const price = state.hamsPrice;
+  const prev = state.priceHistory.length > 1 ? state.priceHistory[state.priceHistory.length - 2] : price;
+  const change = prev ? ((price - prev) / prev) * 100 : 0;
+  dom.tradePrice.textContent = '$' + price.toFixed(4);
+  dom.tradePrice.className = 'tp-price ' + (change > 0 ? 'up' : change < 0 ? 'down' : '');
+  dom.tradeChange.textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+  dom.tradeChange.className = 'tp-change ' + (change > 0 ? 'up' : change < 0 ? 'down' : '');
+  dom.tradeBalance.textContent = formatNum(state.balance) + ' 🪙';
+  dom.tradeHams.textContent = state.hams.toFixed(2);
+  dom.tradeValue.textContent = '$' + (state.hams * price).toFixed(2);
+  dom.tradeSell.disabled = state.hams <= 0;
+  dom.tradeBuy.disabled = state.balance < 100;
+  drawChart();
+}
+
+function drawChart() {
+  const c = dom.chart; const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1; const rect = c.getBoundingClientRect();
+  if (c.width !== rect.width * dpr || c.height !== rect.height * dpr) { c.width = rect.width * dpr; c.height = rect.height * dpr; }
+  const w = c.width, h = c.height; ctx.clearRect(0, 0, w, h);
+  const data = state.priceHistory; if (data.length < 2) return;
+  const min = Math.min(...data); const max = Math.max(...data); const range = max - min || 1;
+  const pad = 8 * dpr; const stepX = (w - pad * 2) / (data.length - 1);
+  const isUp = data[data.length - 1] >= data[0];
+  const color = isUp ? '#39ff14' : '#ff10f0';
+  ctx.beginPath(); ctx.moveTo(pad, h - pad);
+  data.forEach((v, i) => { const x = pad + i * stepX; const y = h - pad - ((v - min) / range) * (h - pad * 2); ctx.lineTo(x, y); });
+  ctx.lineTo(w - pad, h - pad); ctx.closePath();
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, isUp ? 'rgba(57,255,20,0.3)' : 'rgba(255,16,240,0.3)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = grad; ctx.fill();
+  ctx.beginPath();
+  data.forEach((v, i) => { const x = pad + i * stepX; const y = h - pad - ((v - min) / range) * (h - pad * 2); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.strokeStyle = color; ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round'; ctx.stroke();
+}
+
+function renderProfile() {
+  dom.profileAvatar.textContent = state.playerAvatar;
+  dom.profileName.textContent = state.playerName;
+  dom.profileId.textContent = state.playerId;
+  dom.psTaps.textContent = formatNum(state.tapCount);
+  dom.psLevel.textContent = state.level;
+  dom.psProfit.textContent = '+' + formatNum(state.profitPerHour);
+  dom.psHams.textContent = state.hams.toFixed(2);
+  dom.psCards.textContent = state.cards.filter(c => c.bought).length + '/' + state.cards.length;
+  dom.psLeague.textContent = LEAGUES[state.league].name;
+  if (document.activeElement !== dom.inputName) dom.inputName.value = state.playerName;
+  if (document.activeElement !== dom.inputAvatar) dom.inputAvatar.value = state.playerAvatar;
+}
+
+function renderDaily() {
+  dom.cipherBtn.disabled = state.cipherSolved;
+  dom.cipherBtn.textContent = state.cipherSolved ? '✅' : 'OK';
+  dom.cipherInput.disabled = state.cipherSolved;
+  if (state.cipherSolved) dom.cipherInput.value = 'РЕШЕНО';
+  dom.cipherHint.textContent = state.cipherSolved ? '✅ ШИФР РЕШЁН' : 'Подсказка: TAP';
+  dom.comboSubmit.disabled = state.comboSolved || state.comboSlots.includes(null);
+  dom.comboSubmit.textContent = state.comboSolved ? '✅ РЕШЕНО' : 'ПРОВЕРИТЬ';
+  dom.luckyBtn.textContent = state.luckyClaimed ? '✅ ОТКРЫТ' : 'ОТКРЫТЬ';
+  dom.luckyBtn.disabled = state.luckyClaimed;
+  dom.autotapToggle.classList.toggle('on', state.autotapEnabled);
+  dom.autotapToggle.style.opacity = state.autotapUnlocked ? '1' : '0.4';
+  dom.dropScore.textContent = state.dropScore;
+  const cardIcons = state.cards.map(c => c.icon);
+  dom.comboOptions.innerHTML = '';
+  cardIcons.forEach(icon => {
+    const opt = document.createElement('div');
+    opt.className = 'combo-option' + (state.comboSlots.includes(icon) ? ' used' : '');
+    opt.textContent = icon;
+    opt.addEventListener('click', () => {
+      if (state.comboSolved) return;
+      const idx = state.comboSlots.indexOf(null);
+      if (idx === -1) return;
+      state.comboSlots[idx] = icon;
+      renderDaily(); save();
     });
+    dom.comboOptions.appendChild(opt);
+  });
+  dom.comboSlots.querySelectorAll('.combo-slot').forEach((slot, i) => {
+    slot.textContent = state.comboSlots[i] || '?';
+    slot.classList.toggle('filled', !!state.comboSlots[i]);
+    slot.onclick = () => { if (state.comboSolved) return; state.comboSlots[i] = null; renderDaily(); save(); };
+  });
+  if (state.comboAnswer.length === 0 && cardIcons.length >= 3) {
+    const shuffled = [...cardIcons].sort(() => Math.random() - 0.5);
+    state.comboAnswer = shuffled.slice(0, 3); save();
+  }
+}
 
-    $('form-auth').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(e.target));
-      $('btn-auth').disabled = true;
-      $('msg-auth').textContent = '...';
-      $('msg-auth').className = 'msg';
-      try {
-        const res = await fetch('/api/' + authMode, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        const json = await res.json();
-        if (res.ok) {
-          me = { login: json.login, role: json.role };
-          renderNav();
-          if (json.role === 'admin') loadAdmin();
-          else loadProfile();
-        } else {
-          $('msg-auth').textContent = json.error || 'Ошибка';
-          $('msg-auth').className = 'msg err';
-        }
-      } catch {
-        $('msg-auth').textContent = 'Сетевая ошибка';
-        $('msg-auth').className = 'msg err';
-      } finally { $('btn-auth').disabled = false; }
-    });
+// ============ ACTIONS ============
+function buyCard(card) {
+  if (card.bought || state.balance < card.price) return;
+  state.balance -= card.price; state.profitPerHour += card.profit; card.bought = true;
+  addTx('🃏', 'Покупка: ' + card.name, card.price, false);
+  render(); save();
+}
 
-    async function logout() {
-      await fetch('/api/logout', { method: 'POST' });
-      me = null;
-      renderNav();
-      show('home');
-    }
+function checkTasks() {
+  if (state.tapCount >= 100 && !state.tasks[0].done) state.tasks[0].done = true;
+  if (state.cards.some(c => c.bought) && !state.tasks[1].done) state.tasks[1].done = true;
+  if (state.inviteUsed && !state.tasks[2].done) state.tasks[2].done = true;
+  if (state.boostClaimed && !state.tasks[3].done) state.tasks[3].done = true;
+  if (state.balance >= 10000 && !state.tasks[4].done) state.tasks[4].done = true;
+  if ((state.hams > 0 || state.txHistory.some(t => t.name.includes('HAMS'))) && !state.tasks[5].done) state.tasks[5].done = true;
+  if (state.cipherSolved && !state.tasks[6].done) state.tasks[6].done = true;
+}
 
-    // ---- Заявка ----
-    $('form-apply').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(e.target));
-      $('btn-apply').disabled = true;
-      $('msg-apply').textContent = 'Отправка...';
-      $('msg-apply').className = 'msg';
-      try {
-        const res = await fetch('/api/apply', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        const json = await res.json();
-        if (res.ok) {
-          $('msg-apply').textContent = '✅ Заявка отправлена админу';
-          $('msg-apply').className = 'msg ok';
-          e.target.reset();
-        } else {
-          $('msg-apply').textContent = json.error || 'Ошибка';
-          $('msg-apply').className = 'msg err';
-        }
-      } catch {
-        $('msg-apply').textContent = 'Сетевая ошибка';
-        $('msg-apply').className = 'msg err';
-      } finally { $('btn-apply').disabled = false; }
-    });
+// TAP
+dom.hamster.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (state.energy < 1) return;
+  const turbo = state.turboActive && Date.now() < state.turboEnd;
+  const gain = state.tapLevel * (turbo ? 5 : 1);
+  state.balance += gain; state.energy -= 1; state.tapCount += 1;
+  dom.hamster.classList.remove('pulse'); void dom.hamster.offsetWidth; dom.hamster.classList.add('pulse');
+  const f = document.createElement('div'); f.className = 'float'; f.textContent = '+' + gain;
+  f.style.left = (e.clientX - 20) + 'px'; f.style.top = (e.clientY - 20) + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 800);
+  if (state.tapCount % 10 === 0) {
+    const c = document.createElement('div'); c.className = 'combo'; c.textContent = 'COMBO x' + Math.floor(state.tapCount / 10);
+    c.style.left = '50%'; c.style.top = (e.clientY - 60) + 'px';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 700);
+  }
+  render(); save();
+});
 
-    // ---- Профиль ----
-    async function loadProfile() {
-      show('profile');
-      $('profile-title').textContent = 'Привет, ' + me.login;
-      $('profile-sub').textContent = me.role === 'admin' ? 'Вы главный администратор' : 'Личный кабинет';
-      const r = await fetch('/api/my-applications');
-      const apps = await r.json();
-      const list = $('profile-list');
-      if (!apps.length) { list.innerHTML = '<div class="empty">Заявок пока нет</div>'; return; }
-      list.innerHTML = `<table>
-        <thead><tr><th>Дата</th><th>Имя</th><th>Сумма</th><th>Срок</th><th>Статус</th></tr></thead>
-        <tbody>${apps.map(a => `
-          <tr>
-            <td>${new Date(a.createdAt).toLocaleString('ru-RU')}</td>
-            <td>${a.name}</td>
-            <td>⭐ ${a.amount}</td>
-            <td>${a.termText}</td>
-            <td><span class="status ${a.status}">${STATUS[a.status]}</span></td>
-          </tr>`).join('')}
-        </tbody></table>`;
-    }
+// BOOSTS
+dom.boostBtn.addEventListener('click', () => { if (state.boostClaimed) return; state.balance += 5000; state.boostClaimed = true; addTx('🎁', 'Daily Reward', 5000, true); toast('+5000!', 'success'); render(); save(); });
+dom.boostTap.addEventListener('click', () => { if (state.boostTapLeft <= 0) return; state.energy = state.maxEnergy; state.boostTapLeft -= 1; toast('ЭНЕРГИЯ MAX', 'success'); render(); save(); });
+dom.boostMulti.addEventListener('click', () => { if (state.boostMultiLeft <= 0 || state.turboActive) return; state.turboActive = true; state.turboEnd = Date.now() + 10000; state.boostMultiLeft -= 1; toast('TURBO x5!', 'success'); render(); save(); setTimeout(() => { state.turboActive = false; render(); save(); }, 10000); });
+dom.boostDaily.addEventListener('click', () => { if (state.boostClaimed) return; state.balance += 5000; state.boostClaimed = true; addTx('🎁', 'Daily Reward', 5000, true); toast('+5000!', 'success'); render(); save(); });
+dom.inviteBtn.addEventListener('click', () => { if (state.inviteUsed) return; state.balance += 5000; state.inviteUsed = true; addTx('👥', 'Бонус за друга', 5000, true); toast('+5000!', 'success'); render(); save(); });
 
-    // ---- Админ ----
-    document.querySelectorAll('.tab[data-atab]').forEach(t => {
-      t.onclick = () => {
-        document.querySelectorAll('.tab[data-atab]').forEach(x => x.classList.remove('active'));
-        t.classList.add('active');
-        const tab = t.dataset.atab;
-        $('admin-apps').classList.toggle('hidden', tab !== 'apps');
-        $('admin-users').classList.toggle('hidden', tab !== 'users');
-      };
-    });
+// WALLET
+dom.walletDeposit.addEventListener('click', () => { state.balance += 10000; addTx('⬇️', 'Пополнение', 10000, true); toast('+10000', 'success'); render(); save(); });
+dom.walletWithdraw.addEventListener('click', () => { if (state.balance < 5000) { toast('Мало средств', 'error'); return; } state.balance -= 5000; addTx('⬆️', 'Вывод', 5000, false); toast('-5000', 'success'); render(); save(); });
 
-    async function loadAdmin() {
-      show('admin');
-      await loadAdminApps();
-      await loadAdminUsers();
-    }
+// AIRDROP
+dom.airdropClaim.addEventListener('click', () => { if (state.airdropClaimed) return; if (state.tasks.filter(t => t.done).length < state.tasks.length) return; state.balance += 50000; state.airdropClaimed = true; addTx('🪂', 'Airdrop Season 1', 50000, true); toast('+50000!', 'success'); render(); save(); });
 
-    async function loadAdminApps() {
-      const r = await fetch('/api/admin/applications');
-      const apps = await r.json();
-      const el = $('admin-apps');
-      if (!apps.length) { el.innerHTML = '<div class="empty">Заявок нет</div>'; return; }
-      el.innerHTML = `<table>
-        <thead><tr><th>Дата</th><th>Логин</th><th>Имя</th><th>Сумма</th><th>Срок</th><th>Статус</th><th>Действие</th></tr></thead>
-        <tbody>${apps.map(a => `
-          <tr>
-            <td>${new Date(a.createdAt).toLocaleString('ru-RU')}</td>
-            <td><b>${a.userLogin}</b></td>
-            <td>${a.name}</td>
-            <td>⭐ ${a.amount}</td>
-            <td>${a.termText}</td>
-            <td><span class="status ${a.status}">${STATUS[a.status]}</span></td>
-            <td>
-              <select onchange="changeStatus('${a.id}', this.value)">
-                <option value="new" ${a.status === 'new' ? 'selected' : ''}>На рассмотрении</option>
-                <option value="approved" ${a.status === 'approved' ? 'selected' : ''}>Одобрено</option>
-                <option value="rejected" ${a.status === 'rejected' ? 'selected' : ''}>Отклонено</option>
-              </select>
-            </td>
-          </tr>`).join('')}
-        </tbody></table>`;
-    }
+// TRADE
+dom.tradeBuy.addEventListener('click', () => { if (state.balance < 100) { toast('Мало средств', 'error'); return; } const cost = 100; const hams = cost / state.hamsPrice; state.balance -= cost; state.hams += hams; addTx('📈', 'Куплено ' + hams.toFixed(2) + ' HAMS', cost, false); toast('+' + hams.toFixed(2) + ' HAMS', 'success'); render(); save(); });
+dom.tradeSell.addEventListener('click', () => { if (state.hams <= 0) { toast('Нечего продавать', 'error'); return; } const earn = Math.floor(state.hams * state.hamsPrice); addTx('📉', 'Продано ' + state.hams.toFixed(2) + ' HAMS', earn, true); state.balance += earn; state.hams = 0; toast('+' + earn + ' 🪙', 'success'); render(); save(); });
 
-    window.changeStatus = async (id, status) => {
-      await fetch('/api/admin/applications/' + id + '/status', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status })
-      });
-      loadAdminApps();
-    };
+// CIPHER
+dom.cipherBtn.addEventListener('click', () => {
+  if (state.cipherSolved) return;
+  const val = dom.cipherInput.value.trim().toUpperCase();
+  if (val === state.cipherCode) { state.cipherSolved = true; state.balance += 10000; addTx('🔐', 'Шифр решён', 10000, true); toast('+10000!', 'success'); render(); save(); }
+  else toast('Неверный код', 'error');
+});
 
-    async function loadAdminUsers() {
-      const r = await fetch('/api/admin/users');
-      const users = await r.json();
-      const el = $('admin-users');
-      if (!users.length) { el.innerHTML = '<div class="empty">Пользователей нет</div>'; return; }
-      el.innerHTML = `<table>
-        <thead><tr><th>Логин</th><th>Роль</th><th>Дата регистрации</th></tr></thead>
-        <tbody>${users.map(u => `
-          <tr>
-            <td>${u.login}</td>
-            <td>${u.role === 'admin' ? 'Главный админ' : 'Пользователь'}</td>
-            <td>${new Date(u.createdAt).toLocaleString('ru-RU')}</td>
-          </tr>`).join('')}
-        </tbody></table>`;
-    }
+// COMBO
+dom.comboSubmit.addEventListener('click', () => {
+  if (state.comboSolved || state.comboSlots.includes(null)) return;
+  const correct = state.comboSlots.every((s, i) => s === state.comboAnswer[i]);
+  if (correct) { state.comboSolved = true; state.balance += 50000; addTx('🎯', 'Комбо решено', 50000, true); toast('+50000!', 'success'); render(); save(); }
+  else { toast('Неверно!', 'error'); state.comboSlots = [null, null, null]; render(); save(); }
+});
 
-    // Старт
-    (async () => {
-      await loadMe();
-      if (!me) show('home');
-      else if (me.role === 'admin') loadAdmin();
-      else loadProfile();
-    })();
-  </script>
+// LUCKY
+dom.luckyBtn.addEventListener('click', () => {
+  if (state.luckyClaimed) return;
+  state.luckyClaimed = true;
+  const rewards = [1000, 2000, 5000, 10000, 25000, 50000, 100000];
+  const r = rewards[Math.floor(Math.random() * rewards.length)];
+  state.balance += r; addTx('🎰', 'Сундук', r, true); toast('+' + formatNum(r) + '!', 'success'); render(); save();
+});
+
+// AUTOTAP
+dom.autotapToggle.addEventListener('click', () => {
+  if (!state.autotapUnlocked) { toast('Нужна Silver лига', 'error'); return; }
+  state.autotapEnabled = !state.autotapEnabled;
+  toast(state.autotapEnabled ? 'BOT ON' : 'BOT OFF');
+  render(); save();
+});
+
+// DROP
+let dropInterval = null; let dropTimeout = null;
+function stopDrop() {
+  state.dropPlaying = false;
+  if (dropInterval) clearInterval(dropInterval);
+  if (dropTimeout) clearTimeout(dropTimeout);
+  dropInterval = null; dropTimeout = null;
+  dom.dropStart.textContent = '▶️ START';
+  dom.dropArea.querySelectorAll('.drop-item').forEach(i => i.remove());
+  save();
+}
+function dropSpawn() {
+  if (!state.dropPlaying) return;
+  const item = document.createElement('div');
+  item.className = 'drop-item';
+  item.textContent = ['🪙','💎','⭐','🎁'][Math.floor(Math.random() * 4)];
+  item.style.left = Math.random() * 85 + '%';
+  item.style.animationDuration = (1.5 + Math.random()) + 's';
+  dom.dropArea.appendChild(item);
+  setTimeout(() => {
+    if (!item.parentNode) return;
+    const basketRect = dom.dropBasket.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+    const overlap = !(itemRect.right < basketRect.left || itemRect.left > basketRect.right || itemRect.top > basketRect.bottom);
+    if (overlap) { state.dropScore += 1; state.balance += 100; dom.dropScore.textContent = state.dropScore; item.remove(); render(); save(); }
+    else { item.remove(); }
+  }, 2000);
+}
+dom.dropStart.addEventListener('click', () => {
+  if (state.dropPlaying) { stopDrop(); }
+  else {
+    state.dropPlaying = true;
+    dom.dropStart.textContent = '⏸️ STOP';
+    dropInterval = setInterval(dropSpawn, 500);
+    dropTimeout = setTimeout(stopDrop, 30000);
+    save();
+  }
+});
+dom.dropLeft.addEventListener('click', () => { const cur = parseFloat(dom.dropBasket.style.left) || 50; dom.dropBasket.style.left = Math.max(5, cur - 8) + '%'; });
+dom.dropRight.addEventListener('click', () => { const cur = parseFloat(dom.dropBasket.style.left) || 50; dom.dropBasket.style.left = Math.min(95, cur + 8) + '%'; });
+
+// PROFILE
+dom.saveProfile.addEventListener('click', () => {
+  const name = dom.inputName.value.trim(); const av = dom.inputAvatar.value.trim();
+  if (!name) { toast('Введи имя', 'error'); return; }
+  state.playerName = name.slice(0, 20);
+  if (av) { state.playerAvatar = av.slice(0, 4); state.playerAvatarOverride = true; dom.hamster.textContent = state.playerAvatar; }
+  dom.profileAvatar.textContent = state.playerAvatar; toast('Сохранено', 'success'); render(); saveNow();
+});
+dom.profileAvatar.addEventListener('click', () => {
+  const emojis = ['🐹','🐱','🦊','🐸','🐼','🐯','🦁','🐺','🦄','🐲','🎩','😎','👑','🤖','👽','💀','🔥','⚡'];
+  const cur = emojis.indexOf(state.playerAvatar);
+  state.playerAvatar = emojis[(cur + 1) % emojis.length];
+  state.playerAvatarOverride = true; dom.hamster.textContent = state.playerAvatar;
+  toast('AVATAR: ' + state.playerAvatar); render(); save();
+});
+
+// RESET
+dom.resetBtn.addEventListener('click', () => { if (!confirm('Сбросить прогресс?')) return; localStorage.removeItem(KEY); location.reload(); });
+
+// NAV
+const screensMap = { tap: 'screenTap', mine: 'screenMine', leagues: 'screenLeagues', daily: 'screenDaily', drop: 'screenDrop', trade: 'screenTrade', boost: 'screenBoost', friends: 'screenFriends', wallet: 'screenWallet', airdrop: 'screenAirdrop', profile: 'screenProfile' };
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const s = btn.dataset.screen;
+    Object.entries(screensMap).forEach(([k, id]) => { const el = $(id); if (el) el.classList.toggle('active', k === s); });
+    if (s === 'trade') setTimeout(drawChart, 50);
+    render();
+  });
+});
+dom.topUser.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.querySelector('.nav-item[data-screen="profile"]').classList.add('active');
+  Object.entries(screensMap).forEach(([k, id]) => $(id).classList.toggle('active', k === 'profile')); render();
+});
+
+// TIMERS
+setInterval(() => { if (state.profitPerHour > 0) { state.balance += state.profitPerHour / 3600; render(); } }, 1000);
+setInterval(() => { if (state.energy < state.maxEnergy) { state.energy = Math.min(state.maxEnergy, state.energy + 3); render(); } }, 1000);
+setInterval(() => { if (state.turboActive && Date.now() >= state.turboEnd) { state.turboActive = false; render(); } }, 500);
+setInterval(() => {
+  if (state.autotapEnabled && state.autotapUnlocked && state.energy > 0) {
+    state.balance += state.tapLevel; state.energy -= 1; state.tapCount += 1;
+    render(); save();
+  }
+}, 200);
+setInterval(() => {
+  const prev = state.hamsPrice; const change = (Math.random() - 0.48) * 0.03;
+  let next = prev * (1 + change); next = Math.max(0.1, Math.min(100, next));
+  state.hamsPrice = next; state.priceHistory.push(next);
+  if (state.priceHistory.length > 60) state.priceHistory.shift();
+  if ($('screenTrade').classList.contains('active')) renderTrade();
+}, 2000);
+setInterval(save, 10000);
+window.addEventListener('beforeunload', saveNow);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+window.addEventListener('resize', () => { if ($('screenTrade').classList.contains('active')) drawChart(); });
+
+if (state.playerAvatarOverride) dom.hamster.textContent = state.playerAvatar;
+render();
+</script>
 </body>
 </html>
