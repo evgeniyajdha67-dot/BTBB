@@ -1,218 +1,235 @@
 const express = require('express');
-const session = require('express-session');
-const bcrypt = require('bcryptjs');
+const cors = require('cors');
 const path = require('path');
-const fs = require('fs');
+const Database = require('better-sqlite3');
 
 const app = express();
-app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
-app.use(session({
-  secret: process.env.SESSION_SECRET || 'change-me-please',
-  resave: false,
-  saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 24 }
-}));
-
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const ADMIN_ID  = process.env.ADMIN_ID;
-
-// ---------- Хранилище (JSON-файл) ----------
-const DB_FILE = path.join(__dirname, 'db.json');
-
-function loadDB() {
-  if (!fs.existsSync(DB_FILE)) {
-    const init = { users: [], applications: [] };
-    fs.writeFileSync(DB_FILE, JSON.stringify(init, null, 2));
-    return init;
-  }
-  try {
-    return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-  } catch {
-    return { users: [], applications: [] };
-  }
-}
-function saveDB(db) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
-}
-
-// Создаём главного админа при первом запуске
-(function ensureAdmin() {
-  const db = loadDB();
-  if (!db.users.find(u => u.role === 'admin')) {
-    const login = process.env.ADMIN_LOGIN || 'admin';
-    const pass  = process.env.ADMIN_PASSWORD || 'admin123';
-    db.users.push({
-      id: Date.now().toString(),
-      login,
-      passwordHash: bcrypt.hashSync(pass, 10),
-      role: 'admin',
-      createdAt: new Date().toISOString()
-    });
-    saveDB(db);
-    console.log(`✅ Создан главный админ: ${login} / ${pass}`);
-  }
-})();
-
-const TERMS = {
-  '1h':  '1 час',
-  '3h':  '3 часа',
-  '6h':  '6 часов',
-  '12h': '12 часов',
-  '1d':  '1 день',
-  '2d':  '2 дня',
-  '3d':  '3 дня',
-  '5d':  '5 дней',
-  '7d':  '7 дней'
-};
-
-// ---------- Регистрация / вход ----------
-app.post('/api/register', (req, res) => {
-  const { login, password } = req.body;
-  if (!login || !password) return res.status(400).json({ error: 'Заполните поля' });
-  if (login.length < 3) return res.status(400).json({ error: 'Логин минимум 3 символа' });
-  if (password.length < 4) return res.status(400).json({ error: 'Пароль минимум 4 символа' });
-
-  const db = loadDB();
-  if (db.users.find(u => u.login === login)) {
-    return res.status(400).json({ error: 'Логин занят' });
-  }
-  const user = {
-    id: Date.now().toString(),
-    login,
-    passwordHash: bcrypt.hashSync(password, 10),
-    role: 'user',
-    createdAt: new Date().toISOString()
-  };
-  db.users.push(user);
-  saveDB(db);
-
-  req.session.userId = user.id;
-  req.session.role = user.role;
-  res.json({ ok: true, login: user.login, role: user.role });
-});
-
-app.post('/api/login', (req, res) => {
-  const { login, password } = req.body;
-  const db = loadDB();
-  const user = db.users.find(u => u.login === login);
-  if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
-    return res.status(400).json({ error: 'Неверный логин или пароль' });
-  }
-  req.session.userId = user.id;
-  req.session.role = user.role;
-  res.json({ ok: true, login: user.login, role: user.role });
-});
-
-app.post('/api/logout', (req, res) => {
-  req.session.destroy(() => res.json({ ok: true }));
-});
-
-app.get('/api/me', (req, res) => {
-  if (!req.session.userId) return res.status(401).json({ error: 'Не авторизован' });
-  const db = loadDB();
-  const user = db.users.find(u => u.id === req.session.userId);
-  if (!user) return res.status(401).json({ error: 'Не авторизован' });
-  res.json({ id: user.id, login: user.login, role: user.role });
-});
-
-// ---------- Заявки ----------
-app.post('/api/apply', (req, res, next) => {
-  if (!req.session.userId) {
-    return res.status(401).json({ error: 'Сначала войдите в аккаунт' });
-  }
-  next();
-}, async (req, res) => {
-  const { name, amount, term } = req.body;
-  const db = loadDB();
-  const user = db.users.find(u => u.id === req.session.userId);
-
-  if (!name || !amount || !term) {
-    return res.status(400).json({ error: 'Заполните все поля' });
-  }
-  if (amount < 1 || amount > 1_000_000) {
-    return res.status(400).json({ error: 'Сумма звёзд вне диапазона (1–1 000 000)' });
-  }
-  if (!TERMS[term]) {
-    return res.status(400).json({ error: 'Недопустимый срок' });
-  }
-
-  const application = {
-    id: Date.now().toString(),
-    userId: user.id,
-    userLogin: user.login,
-    name,
-    amount: Number(amount),
-    term,
-    termText: TERMS[term],
-    status: 'new',
-    createdAt: new Date().toISOString()
-  };
-  db.applications.push(application);
-  saveDB(db);
-
-  // Уведомление в Telegram
-  if (BOT_TOKEN && ADMIN_ID) {
-    const text =
-      `⭐ Новая заявка на кредит в звёздах\n\n` +
-      `👤 Имя: ${name}\n` +
-      `🔑 Логин: ${user.login}\n` +
-      `⭐ Сумма: ${amount} звёзд\n` +
-      `⏱ Срок: ${TERMS[term]}`;
-    try {
-      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: ADMIN_ID, text })
-      });
-    } catch (e) {
-      console.error('Telegram error:', e.message);
-    }
-  }
-
-  res.json({ ok: true });
-});
-
-// Мои заявки
-app.get('/api/my-applications', (req, res) => {
-  if (!req.session.userId) return res.status(401).json({ error: 'Не авторизован' });
-  const db = loadDB();
-  const list = db.applications.filter(a => a.userId === req.session.userId);
-  res.json(list.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
-});
-
-// Все заявки (только админ)
-app.get('/api/admin/applications', (req, res) => {
-  if (req.session.role !== 'admin') return res.status(403).json({ error: 'Доступ запрещён' });
-  const db = loadDB();
-  res.json(db.applications.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
-});
-
-// Сменить статус заявки (админ)
-app.post('/api/admin/applications/:id/status', (req, res) => {
-  if (req.session.role !== 'admin') return res.status(403).json({ error: 'Доступ запрещён' });
-  const { status } = req.body;
-  const allowed = ['new', 'approved', 'rejected'];
-  if (!allowed.includes(status)) return res.status(400).json({ error: 'Недопустимый статус' });
-
-  const db = loadDB();
-  const app_ = db.applications.find(a => a.id === req.params.id);
-  if (!app_) return res.status(404).json({ error: 'Заявка не найдена' });
-  app_.status = status;
-  saveDB(db);
-  res.json({ ok: true });
-});
-
-// Список пользователей (только админ)
-app.get('/api/admin/users', (req, res) => {
-  if (req.session.role !== 'admin') return res.status(403).json({ error: 'Доступ запрещён' });
-  const db = loadDB();
-  res.json(db.users.map(u => ({
-    id: u.id, login: u.login, role: u.role, createdAt: u.createdAt
-  })));
-});
-
-app.get('/health', (req, res) => res.send('ok'));
-
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`http://localhost:${PORT}`));
+const DB_PATH = path.join(__dirname, 'tagen.db');
+
+const db = new Database(DB_PATH);
+db.pragma('journal_mode = WAL');
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS players (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    avatar TEXT DEFAULT '🐹',
+    balance REAL DEFAULT 0,
+    tap_level INTEGER DEFAULT 1,
+    energy REAL DEFAULT 500,
+    max_energy INTEGER DEFAULT 500,
+    profit_per_hour REAL DEFAULT 0,
+    level INTEGER DEFAULT 1,
+    tap_count INTEGER DEFAULT 0,
+    hams REAL DEFAULT 0,
+    league INTEGER DEFAULT 0,
+    cipher_solved INTEGER DEFAULT 0,
+    combo_solved INTEGER DEFAULT 0,
+    lucky_claimed INTEGER DEFAULT 0,
+    boost_claimed INTEGER DEFAULT 0,
+    invite_used INTEGER DEFAULT 0,
+    autotap_unlocked INTEGER DEFAULT 0,
+    drop_score INTEGER DEFAULT 0,
+    cards_json TEXT DEFAULT '[]',
+    tasks_json TEXT DEFAULT '[]',
+    tx_json TEXT DEFAULT '[]',
+    created_at INTEGER DEFAULT (strftime('%s','now')),
+    updated_at INTEGER DEFAULT (strftime('%s','now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS leaderboard (
+    player_id TEXT PRIMARY KEY,
+    name TEXT,
+    avatar TEXT,
+    balance REAL,
+    level INTEGER,
+    league INTEGER,
+    updated_at INTEGER DEFAULT (strftime('%s','now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS trades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id TEXT,
+    type TEXT,
+    hams REAL,
+    price REAL,
+    total REAL,
+    created_at INTEGER DEFAULT (strftime('%s','now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_leaderboard_balance ON leaderboard(balance DESC);
+`);
+
+app.use(cors());
+app.use(express.json({ limit: '1mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+function getPlayerId(req) {
+  return req.headers['x-player-id'] || req.query.playerId || null;
+}
+
+function requirePlayer(req, res, next) {
+  const id = getPlayerId(req);
+  if (!id) return res.status(401).json({ error: 'no player id' });
+  const player = db.prepare('SELECT * FROM players WHERE id = ?').get(id);
+  if (!player) return res.status(404).json({ error: 'player not found' });
+  req.player = player;
+  req.playerId = id;
+  next();
+}
+
+// Регистрация / получение игрока
+app.post('/api/register', (req, res) => {
+  const { id, name, avatar } = req.body;
+  if (!id) return res.status(400).json({ error: 'id required' });
+
+  let player = db.prepare('SELECT * FROM players WHERE id = ?').get(id);
+  if (player) return res.json({ player, created: false });
+
+  const defaultCards = JSON.stringify([
+    { id: 'c1', name: 'Стейкинг', icon: '📈', desc: '+500/час', price: 1000, profit: 500, bought: false },
+    { id: 'c2', name: 'DeFi 2.0', icon: '🏦', desc: '+1500/час', price: 3000, profit: 1500, bought: false },
+    { id: 'c3', name: 'Трейдинг-бот', icon: '🤖', desc: '+4000/час', price: 8000, profit: 4000, bought: false },
+    { id: 'c4', name: 'Лицензия SEC', icon: '📜', desc: '+10000/час', price: 20000, profit: 10000, bought: false },
+    { id: 'c5', name: 'Крипто-фонд', icon: '💼', desc: '+25000/час', price: 50000, profit: 25000, bought: false },
+    { id: 'c6', name: 'Хедж-фонд', icon: '🏛️', desc: '+60000/час', price: 120000, profit: 60000, bought: false }
+  ]);
+  const defaultTasks = JSON.stringify([
+    { id: 't1', name: 'Сделай 100 тапов', icon: '👆', done: false },
+    { id: 't2', name: 'Купи карточку', icon: '🃏', done: false },
+    { id: 't3', name: 'Пригласи друга', icon: '👥', done: false },
+    { id: 't4', name: 'Забери daily', icon: '🎁', done: false },
+    { id: 't5', name: '10000 монет', icon: '💰', done: false },
+    { id: 't6', name: 'Первая сделка', icon: '📈', done: false },
+    { id: 't7', name: 'Реши шифр', icon: '🔐', done: false }
+  ]);
+
+  db.prepare(`INSERT INTO players (id, name, avatar, cards_json, tasks_json)
+    VALUES (?, ?, ?, ?, ?)`).run(id, name || 'Игрок', avatar || '🐹', defaultCards, defaultTasks);
+
+  db.prepare(`INSERT OR REPLACE INTO leaderboard (player_id, name, avatar, balance, level, league)
+    VALUES (?, ?, ?, 0, 1, 0)`).run(id, name || 'Игрок', avatar || '🐹');
+
+  player = db.prepare('SELECT * FROM players WHERE id = ?').get(id);
+  res.json({ player, created: true });
+});
+
+// Получить игрока
+app.get('/api/player', requirePlayer, (req, res) => {
+  const p = req.player;
+  res.json({
+    ...p,
+    cards: JSON.parse(p.cards_json || '[]'),
+    tasks: JSON.parse(p.tasks_json || '[]'),
+    txHistory: JSON.parse(p.tx_json || '[]'),
+  });
+});
+
+// Сохранить прогресс
+app.post('/api/save', requirePlayer, (req, res) => {
+  const b = req.body || {};
+  const p = req.player;
+
+  const safeBalance = Math.min(Math.max(0, Number(b.balance) || p.balance), 1e12);
+  const safeHams = Math.min(Math.max(0, Number(b.hams) || p.hams), 1e12);
+
+  db.prepare(`UPDATE players SET
+    name = COALESCE(?, name),
+    avatar = COALESCE(?, avatar),
+    balance = ?,
+    tap_level = COALESCE(?, tap_level),
+    energy = COALESCE(?, energy),
+    max_energy = COALESCE(?, max_energy),
+    profit_per_hour = COALESCE(?, profit_per_hour),
+    level = COALESCE(?, level),
+    tap_count = COALESCE(?, tap_count),
+    hams = ?,
+    league = COALESCE(?, league),
+    cipher_solved = COALESCE(?, cipher_solved),
+    combo_solved = COALESCE(?, combo_solved),
+    lucky_claimed = COALESCE(?, lucky_claimed),
+    boost_claimed = COALESCE(?, boost_claimed),
+    invite_used = COALESCE(?, invite_used),
+    autotap_unlocked = COALESCE(?, autotap_unlocked),
+    drop_score = COALESCE(?, drop_score),
+    cards_json = COALESCE(?, cards_json),
+    tasks_json = COALESCE(?, tasks_json),
+    tx_json = COALESCE(?, tx_json),
+    updated_at = strftime('%s','now')
+    WHERE id = ?`).run(
+    b.name ?? null,
+    b.avatar ?? null,
+    safeBalance,
+    b.tapLevel ?? null,
+    b.energy ?? null,
+    b.maxEnergy ?? null,
+    b.profitPerHour ?? null,
+    b.level ?? null,
+    b.tapCount ?? null,
+    safeHams,
+    b.league ?? null,
+    b.cipherSolved !== undefined ? (b.cipherSolved ? 1 : 0) : null,
+    b.comboSolved !== undefined ? (b.comboSolved ? 1 : 0) : null,
+    b.luckyClaimed !== undefined ? (b.luckyClaimed ? 1 : 0) : null,
+    b.boostClaimed !== undefined ? (b.boostClaimed ? 1 : 0) : null,
+    b.inviteUsed !== undefined ? (b.inviteUsed ? 1 : 0) : null,
+    b.autotapUnlocked !== undefined ? (b.autotapUnlocked ? 1 : 0) : null,
+    b.dropScore ?? null,
+    b.cards ? JSON.stringify(b.cards) : null,
+    b.tasks ? JSON.stringify(b.tasks) : null,
+    b.txHistory ? JSON.stringify(b.txHistory.slice(0, 30)) : null,
+    req.playerId
+  );
+
+  db.prepare(`INSERT OR REPLACE INTO leaderboard (player_id, name, avatar, balance, level, league, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, strftime('%s','now'))`).run(
+    req.playerId,
+    b.name || p.name,
+    b.avatar || p.avatar,
+    safeBalance,
+    b.level || p.level,
+    b.league ?? p.league
+  );
+
+  res.json({ ok: true });
+});
+
+// Таблица лидеров
+app.get('/api/leaderboard', (req, res) => {
+  const rows = db.prepare(`SELECT player_id, name, avatar, balance, level, league
+    FROM leaderboard ORDER BY balance DESC LIMIT 100`).all();
+  res.json(rows);
+});
+
+// Трейд
+app.post('/api/trade', requirePlayer, (req, res) => {
+  const { type, hams, price, total } = req.body;
+  if (!['buy', 'sell'].includes(type)) return res.status(400).json({ error: 'bad type' });
+  db.prepare(`INSERT INTO trades (player_id, type, hams, price, total) VALUES (?, ?, ?, ?, ?)`)
+    .run(req.playerId, type, Number(hams) || 0, Number(price) || 0, Number(total) || 0);
+  res.json({ ok: true });
+});
+
+// История трейдов
+app.get('/api/trades', requirePlayer, (req, res) => {
+  const rows = db.prepare(`SELECT * FROM trades WHERE player_id = ? ORDER BY id DESC LIMIT 50`).all(req.playerId);
+  res.json(rows);
+});
+
+// Глобальная статистика
+app.get('/api/stats', (req, res) => {
+  const players = db.prepare('SELECT COUNT(*) as c FROM players').get().c;
+  const total = db.prepare('SELECT COALESCE(SUM(balance),0) as s FROM players').get().s;
+  res.json({ players, totalBalance: total });
+});
+
+// SPA-фолбэк
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.listen(PORT, () => {
+  console.log(`🎮 Таген сервер: http://localhost:${PORT}`);
+  console.log(`📦 БД: ${DB_PATH}`);
+});
